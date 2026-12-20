@@ -33,5 +33,6 @@
 <h3>Why it matters for algorithms</h3>
 <p>Even the easiest long input forces a long output list. An algorithm that writes one record per match cannot finish in linear time, even in the best case. Counting matches or describing them in compressed form is a separate problem.</p>
 <p>The demo checks short strings. The Lean proof covers all lengths beyond each bound’s threshold. It answers <a href="https://hexagonmath.org/pdf/2610.00473v2#page=12">the growth question in §6.5</a>. The precise growth rate remains unknown to us.</p>
+<p><strong>Indago verification</strong><br>All 34 theorem declarations passed Indago’s local Lean checks module by module. The combined run printed an internal Lean error about duplicate private names. The hosted paper review has not run.<br><a href="https://github.com/ae-hackathons/square-drift/blob/main/INDAGO.md">Local verification record</a></p>
 <div class="links"><a href="paper.pdf">Paper</a><a href="talk.pdf">Slides with proof</a><a href="verification.txt">Lean log</a><a href="https://github.com/ae-hackathons/square-drift/blob/main/REVIEW.md">Research notes</a></div></section></main>
 <footer>Tiago de Gaspari · Math Hackathon · December 2026 · AI-assisted research</footer></body></html>

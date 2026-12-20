@@ -1,5 +1,11 @@
 # Unavoidable Anagrams
 
+> **Indago · Local Lean check**
+>
+> All 34 theorem declarations passed Indago’s local Lean checks module by module. The combined run printed an internal Lean error about duplicate private names. The hosted paper review has not run.
+>
+> [Local verification record](INDAGO.md) · [Indago checker](https://github.com/ae-hackathons/indago/blob/5411ece1c63b38e4ed3aba070a323145e93eec06/backend/proofaudit/checks/lean/Check.lean)
+
 [Try the demo](https://ae-hackathons.github.io/square-drift/) · [Slides](talk.pdf) · [Paper](paper.pdf) · [Lean source](SquareDrift.lean) · [Proof ZIP](lean-proof.zip)
 
 **Every sufficiently long binary word contains more than C times its length in abelian-square occurrences, for any fixed C.** Two adjacent nonempty blocks form an abelian square if they are anagrams. We count each position and half-length separately. In `0110`, both `1|1` and `01|10` count. In `0000`, three short matches and one long match count.
