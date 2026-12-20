@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unavoidable Anagrams · Tiago de Gaspari</title>
+<meta name="description" content="Explore why the minimum number of adjacent anagram pairs in a binary string grows faster than its length. Includes a complete Lean proof.">
+<meta property="og:image" content="https://ae-hackathons.github.io/square-drift/cover.png">
+<link rel="stylesheet" href="style.css"><script defer src="matches.js"></script><script defer src="app.js"></script></head>
+<body><header><a href="#play">Unavoidable Anagrams</a><nav><a href="#proof">Proof guide</a><a href="paper.pdf">Paper</a><a href="talk.pdf">Slides</a><a href="https://github.com/ae-hackathons/square-drift">GitHub ↗</a></nav></header>
+<main><section id="play"><div class="pitch"><div class="label">COMBINATORICS ON WORDS &nbsp; / &nbsp; LEAN 4</div>
+<h1>Unavoidable<br>Anagrams</h1>
+<p>Two neighboring blocks match if they have the same number of zeros and ones, in any order.</p>
+<p><strong>Can you keep the number of matches below a fixed multiple of the string length?</strong> We proved that every sufficiently long binary string breaks any such limit.</p>
+<div class="links"><a class="cta" href="talk.pdf">Read the slides</a><a href="lean-proof.zip">Lean proof ↓</a></div></div>
+<div class="lab"><div id="board"><div class="row"><b id="total"></b><span id="length"></span></div>
+<div id="bits" aria-label="Flip individual bits"></div>
+<div class="halves"><div id="left"></div><div id="right"></div></div>
+<div class="key">Each dot marks a match. Higher dots have longer halves.</div>
+<div id="chart" aria-label="Matching pairs by center and half-length"></div>
+<div class="axis">Position of the split &nbsp; →</div></div>
+<div class="row controls"><button id="prev" aria-label="Previous match">←</button><output id="where" aria-live="polite"></output><button id="next" aria-label="Next match">→</button></div>
+<p class="tip">Flip a bit above or select a dot to inspect a match.</p>
+<div class="presets"><button data-word="011010011010">Reset</button><button data-word="001000111011">Fewest for 12</button><button data-word="000000000000">All zeros</button><button data-word="0110">Short example</button></div>
+<form><label for="word">Try your own string of 1–18 bits</label><div class="row"><input id="word" maxlength="18" pattern="[01]{1,18}" required title="Use 1 to 18 zeros or ones"><button>Load</button></div></form>
+</div></section>
+<section id="proof"><div class="label">THE PROOF</div><h2>Why the count keeps growing</h2>
+<p>In <strong>0110</strong>, the middle <strong>1 | 1</strong> matches, and so does <strong>01 | 10</strong>. They share a split but use different lengths. In <strong>0000</strong>, three short pairs and one long pair make four. We count every position and length, even when the text repeats.</p>
+<h3>1. Look at the difference between the halves</h3>
+<p>Count the ones on the right and subtract the ones on the left. Zero means a match. Grow each half by one bit and the difference moves by at most one. To go from positive to negative it has to hit zero.</p>
+<h3>2. Force matches in a range of lengths</h3>
+<p>Choose any minimum half-length. We prove there is a finite upper limit so that at least one split per 8,192 bits, on average, has a match in this range once the string is long enough.</p>
+<p>Two arguments work together. Where differences stay small, we group positions by remainders and use Roth’s theorem on three equally spaced positions. Where differences become large, nearby splits favor the same side. A maximum argument shows this bias cannot persist at nearly every split in a window. The <a href="paper.pdf">paper</a> gives the full argument.</p>
+<h3>3. Repeat with longer halves</h3>
+<p>Start the next range above the last one. Each range adds new matches, even at splits used before. With enough ranges, the total beats any fixed number of matches per bit. Each new range can require a vastly longer string.</p>
+<h3>Why it matters for algorithms</h3>
+<p>Even the easiest long input forces a long output list. An algorithm that writes one record per match cannot finish in linear time, even in the best case. Counting matches or describing them in compressed form is a separate problem.</p>
+<p>The demo checks short strings. The Lean proof covers all lengths beyond each bound’s threshold. It answers <a href="https://hexagonmath.org/pdf/2610.00473v2#page=12">the growth question in §6.5</a>. The precise growth rate remains unknown to us.</p>
+<div class="links"><a href="paper.pdf">Paper</a><a href="talk.pdf">Slides with proof</a><a href="verification.txt">Lean log</a><a href="https://github.com/ae-hackathons/square-drift/blob/main/REVIEW.md">Research notes</a></div></section></main>
+<footer>Tiago de Gaspari · Math Hackathon · December 2026 · AI-assisted research</footer></body></html>

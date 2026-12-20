@@ -1,0 +1,20 @@
+Lean (version 4.19.0, arm64-apple-darwin23.6.0, commit 6caaee842e94, Release)
+ℹ [1867/1868] Replayed SquareDrift
+info: ././././SquareDrift.lean:62:0: 'SquareDrift.exact_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././SquareDrift.lean:63:0: 'SquareDrift.one_sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././SquareDrift.lean:64:0: 'SquareDrift.rare' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././SquareDrift.lean:65:0: 'SquareDrift.band' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././SquareDrift.lean:66:0: 'SquareDrift.superlinear' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././SquareDrift.lean:67:0: 'SquareDrift.minimum_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././SquareDrift.lean:68:0: 'SquareDrift.minimum_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././SquareDrift.lean:69:0: 'SquareDrift.no_linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully.
+'SquareDrift.exact_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SquareDrift.one_sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SquareDrift.rare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SquareDrift.band' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SquareDrift.superlinear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SquareDrift.minimum_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SquareDrift.minimum_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SquareDrift.no_linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+Eight declarations checked. Only the three listed standard axioms occur.

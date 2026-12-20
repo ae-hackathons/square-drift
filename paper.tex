@@ -1,0 +1,112 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[margin=1.02in,letterpaper]{geometry}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,allcolors=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\D}{\Delta}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\setlength{\parskip}{3pt}
+\raggedbottom
+\title{\vspace{-2em}Superlinear growth of the minimum number of\\ abelian-square occurrences in binary words}
+\author{Tiago de Gaspari}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $T(n)$ be the minimum, over binary words of length $n$, of the number of pairs of adjacent nonempty blocks with the same letter counts. We prove $T(n)/n\to+\infty$. In particular, no infinite binary word has only linearly many such occurrences in its prefixes. For each lower cutoff on the half-length we find a finite upper cutoff that guarantees a positive density of centers, with an absolute density constant. The proof combines Roth's theorem with a local maximum argument for integer paths. We give a Lean~4 formalization, including the passage to the minimum and to infinite words.
+\end{abstract}
+\section{The question and the result}
+Index a binary word $w$ of length $n$ from zero. Its factor on $[s,s+2r)$ is an \emph{abelian square} if $r\ge1$ and its halves have the same numbers of zeros and ones. Count each valid pair $(s,r)$ once, including overlapping occurrences. For example, $0110$ has two occurrences, $1\mid1$ and $01\mid10$. The word $0000$ has four. Write $A(w)$ for this count and $T(n)=\min_{|w|=n} A(w)$.
+
+Simpson~\cite[Question 0.7]{simpson} asked for $T(n)$. Bhattacharjee~\cite[\S6.5, Theorem 6.1]{bh} proves superadditivity and the upper bound $T(n)<n^{3/2}$ for $n\ge1$, and explicitly leaves open whether $\tau=\lim T(n)/n$ is finite. This question concerns ordinary words and counts occurrences with multiplicity. Counting distinct factors, identifying anagrams, or allowing a factor to wrap around the word changes the problem.
+\begin{theorem}\label{main}
+For every $C\in\N$ there exists $N$ such that $A(w)>C|w|$ whenever $|w|\ge N$. Consequently $\tau=+\infty$ and no infinite binary sequence admits an eventual linear upper bound on the occurrence counts of its prefixes.
+\end{theorem}
+The result gives a best-case output lower bound for explicit enumeration. If each reported pair costs at least one step, every algorithm listing all pairs takes $\omega(n)$ steps even on its easiest length-$n$ input. This argument leaves the cost of counting and compressed reporting open. We give neither a sharp growth rate nor useful numerical thresholds.
+
+\newpage
+\section{Reducing the count to a density statement}
+Let $F(i)$ count ones in the first $i$ letters, extending constantly past $n$. For a function $f$ on the nonnegative integers set
+\[
+ \D_r f(x)=f(x-r)+f(x+r)-2f(x),\qquad x\ge r.
+\]
+For $r>0$, $r\le x$ and $x+r\le n$, this expression for $F$ counts right-hand ones minus left-hand ones. Its vanishing is equivalent to an occurrence at $(x-r,r)$ since the halves have equal length. For any path $F$ with increments in $\{0,1\}$,
+\begin{align}
+ \abs{\D_{r+1} F(x)-\D_r F(x)}&\le1,\label{rad}\\
+ \abs{\D_r F(x)-\D_r F(y)}&\le4\abs{x-y},\label{cen}
+\end{align}
+whenever defined. Indeed the first difference subtracts two increments. The second bound follows by applying the $1$-Lipschitz bound to each term.
+
+\begin{lemma}[Density in a finite range]\label{band}
+For every integer $R\ge1$ there is a finite $K\ge R$ such that every binary word of length $n\ge8K$ has at least $n/8192$ distinct centers $x$ with $K\le x\le n-K$ and $\D_r F(x)=0$ for some $R\le r\le K$.
+\end{lemma}
+\begin{proof}[Proof of Theorem~\ref{main} assuming Lemma~\ref{band}]
+Start at $R=1$ and choose $K$ as in the lemma. Start the next range at $K+1$ and continue for $b=8192C+1$ ranges. If $n$ is at least eight times the final upper endpoint, every range contributes at least $n/8192$ occurrences. Ranges are disjoint in half-length, so even a repeated center yields a new occurrence. Hence $A(w)\ge bn/8192>Cn$. Take a minimum over words or specialize to prefixes, choosing an integer above any proposed real bound.
+\end{proof}
+\subsection*{Two obstacles to avoiding a match}
+Fix $R$ and put $L=1024R^2$, $D=16L$, $M=64L+1$. We work in $I=[K,2K)$ for a large multiple $K$ of $D$. All intervals of positions in this paper contain integers only. Call a center a \emph{hit} if some $\D_r F(x)$ vanishes for $R\le r\le K$. Call it \emph{quiet} if all these differences are nonzero and strictly smaller than $M$ in absolute value.
+
+Roth's theorem will show that quiet centers are sparse. In a window with few hits or quiet centers, a large difference forces the same sign at nearly every center throughout the range of radii, by \eqref{rad} and \eqref{cen}. The next lemma rules this out. Its main difficulty is that a maximizing center may have exceptional neighbors.
+
+\newpage
+\section{A maximum principle with exceptional centers}
+\begin{lemma}\label{sign}
+Let $W=[a,a+16L)$ with $a\ge L$, and let $f$ be an integer-valued $1$-Lipschitz path. Suppose $B\subseteq W$ and
+\[
+ \D_r f(x)>0\qquad (x\in W\setminus B,\ R\le r\le L).
+\]
+Then $|B|\ge L/32$.
+\end{lemma}
+\begin{proof}
+Suppose $|B|<L/32$. Call a ball $Q(c,r)=[c-r,c+r]$ with $c\in W$ and $0\le r\le L$ thick if
+\[
+ 2r+1\le 6\abs{B\cap Q(c,r)}.
+\]
+The union of all thick balls has size at most $18|B|$. Indeed, repeatedly choose a remaining ball of largest radius and remove it and all balls intersecting it. The balls removed at that step lie in $Q(c,3r)$ of size at most $3(2r+1)$. The chosen balls are disjoint, so the sum of these costs is at most $18|B|$.
+
+From $[a+7L,a+9L)$ delete $B$ and every thick ball, leaving a set $U$ of size at least $2L-19|B|\ge L$. Define
+\[
+ P(x)=\sum_{y\in U}|x-y|,\qquad J(x)=32R^2 f(x)-P(x).
+\]
+Choose $c$ maximizing $J$ on $W\setminus B$. Then $a+L\le c<a+15L$. Indeed, otherwise for any $y\in U$ the distances from $c$ to points of $U$ exceed those from $y$ by at least $4L$ each. Hence $P(c)-P(y)\ge4L^2$, whereas $32R^2(f(c)-f(y))\le 32R^2\cdot16L=L^2/2$.
+
+Choose the least $r\in[R,L]$ with both $c-r,c+r$ outside $B$. Both endpoints lie in $W$. Such a radius exists since each blocked radius uses a distinct point of $B$ and $L-R+1>|B|$. For any $y$ outside $Q(c,r)$ the distance to $y$ is affine across this ball. Each remaining distance contributes at most $2r$ to the second difference. Thus
+\[
+ \D_r P(c)\le 2r\,|U\cap Q(c,r)|.
+\]
+If $r\le 2R$, the right side is at most $4R(4R+1)\le20R^2$. Otherwise the ball contains at least $r-R$ bad points from smaller blocked radii. Then $6(r-R)\ge2r+1$, so the ball is thick and contains no point of $U$. In either case integrality gives
+\[
+ \D_r J(c)\ge32R^2-20R^2>0.
+\]
+This contradicts maximality, which gives $J(c-r)+J(c+r)\le2J(c)$.
+\end{proof}
+
+\newpage
+\section{Forcing hits}
+\begin{proof}[Proof of Lemma~\ref{band}]
+Take $K$ a sufficiently large multiple of $D$ so that Roth's theorem~\cite{roth} applies in $[0,2K)$ at density $1/(2048M^2)$. We first show that fewer than $K/1024$ centers of $I$ are quiet. Otherwise color them by
+\[
+ (x\bmod M,\ F(x)\bmod M).
+\]
+Some class has at least $K/(1024M^2)$ members. By Roth's theorem it contains a nonconstant progression $x-r,x,x+r$ with $r>0$. The first color coordinate forces $r$ to be a multiple of $M$, so $R\le M\le r\le K$. The second makes $\D_r F(x)$ divisible by $M$. Quietness forces it to be both zero and nonzero, a contradiction.
+
+Partition $I$ into windows $W$ of length $D$. In one window let $B$ consist of the hits and quiet centers. If $|B|<L/32$, choose $x\in W\setminus B$. For some $t\in[R,K]$, $\abs{\D_t F(x)}\ge M$. Replace $F$ by $f=F$ or $f=-F$ so $\D_t f(x)\ge M$. By \eqref{cen}, $\D_t f(y)>0$ on all of $W$, since $4D<M$. At every $y\in W\setminus B$ there are no zeros for $R\le r\le K$. By \eqref{rad} the integer differences stay positive on this entire range. Lemma~\ref{sign} now gives a contradiction.
+
+Thus each window has at least $L/32=D/512$ hits or quiet centers. Subtracting all quiet centers leaves at least $K/1024$ hits in $I$. Apply this argument afresh to the path translated to each of $\lfloor n/(4K)\rfloor$ disjoint blocks of length $4K$. The centers lie at least $K$ from either end of their block. Since $n\ge8K$, there are at least $n/(8K)$ blocks, yielding the claimed $n/8192$ centers.
+\end{proof}
+\paragraph{Verification and scope.}
+The \href{https://github.com/ae-hackathons/square-drift}{Lean project} uses mathlib's Roth theorem. The declarations \code{one\_sign}, \code{rare}, \code{band}, \code{superlinear}, \code{minimum\_rate} and \code{no\_linear} give the central steps. No tabulation enters the proof. AI assisted with research, proof discovery, formalization and exposition. This preprint makes no claim of priority or independent peer review.
+\begingroup\small
+\begin{thebibliography}{3}\setlength\itemsep{1pt}
+\bibitem{simpson} J. Simpson. \emph{Solved and unsolved problems about abelian squares}. \href{https://arxiv.org/abs/1802.04481}{arXiv:1802.04481}, 2018.
+\bibitem{bh} D. Bhattacharjee. \emph{The minimum number of distinct abelian squares in a binary circular word}. \href{https://hexagonmath.org/pdf/2610.00473v2\#page=12}{Hexagon 2610.00473v2}, 2026, p.~12.
+\bibitem{roth} K. F. Roth. On certain sets of integers. \emph{J. London Math. Soc.} 28 (1953), 104--109. \href{https://github.com/leanprover-community/mathlib4/blob/v4.19.0/Mathlib/Combinatorics/Additive/Corner/Roth.lean}{Lean formalization in mathlib 4.19.0}.
+\end{thebibliography}\endgroup
+\end{document}
